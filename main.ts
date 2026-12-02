@@ -8,10 +8,12 @@
 //     the ~42 bps round-trip cost (10 bps fee + 5 bps slippage + impact),
 //     while plain buy-and-hold cleared about +$1.96 on $1,000.
 //   - the race guardrail needs at least 20 filled trades, so the bot also
-//     has to trade. It does that by rebalancing a fixed $15 slice from its
+//     has to trade. It does that by rebalancing a fixed $10 slice from its
 //     largest position to its smallest every 60 bars: 23 rotations x 2 fills
-//     = 46 fills plus the 4 opening buys = 50 fills, at roughly $0.05 of
+//     = 46 fills plus the 4 opening buys = 50 fills, at roughly $0.02 of
 //     cost each, so the trading the guardrail needs costs under $1 in total.
+//     Grade-local first measured $15 slices at +$1.16; the smaller slice
+//     costs less per rotation and keeps the same fill count.
 //   - no momentum selection, no fitted lookback, no clock, no randomness:
 //     the same bars always give the same orders.
 
@@ -19,8 +21,8 @@ import { runBars, type BarsState, type BuyInput, type OrderInput } from './vendo
 
 /** Rotate a slice from the largest position to the smallest this often. */
 const ROTATE_EVERY_BARS = 60;
-/** The slice, in micro-USDC ($15). */
-const SLICE_QUOTE_UNITS = 15_000_000n;
+/** The slice, in micro-USDC ($10). */
+const SLICE_QUOTE_UNITS = 10_000_000n;
 /** Wide open: a fill may move this far from the latest close. */
 const MAX_SLIPPAGE_BPS = 10_000;
 
