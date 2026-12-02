@@ -16,7 +16,7 @@ largest position to its smallest every 60 bars (50 fills on the dev
 window). No momentum selection, no fitted lookback, no clock, no
 randomness: the same bars always give the same orders.
 
-**Dev window (grade-local):** net PnL about +$1.34, 50 trades, max
+**Dev window (grade-local):** net PnL about +$1.55, 50 trades, max
 drawdown about 1.5% — passes the dev gate (PnL > $0) and the guardrails
 (≥ 20 trades, ≤ 25% drawdown).
 
