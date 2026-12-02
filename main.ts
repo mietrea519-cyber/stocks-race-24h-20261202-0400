@@ -46,13 +46,18 @@ function qtyForAmount(state: BarsState, symbol: string, amount: bigint): bigint 
 await runBars({
   onBatch(state, batch): OrderInput[] {
     // A buy left over from the previous bar's rotation: send it first, so
-    // the sell's proceeds (which landed at this bar's open) fund it.
+    // the sell's proceeds (which landed at this bar's open) fund it. The
+    // proceeds come back a few cents light of the slice after the sell's
+    // own fee and slippage, so buy whatever cash is actually there rather
+    // than skipping when the full slice does not fit.
     if (pendingBuy !== null) {
       const { symbol, amount } = pendingBuy;
       pendingBuy = null;
+      let spend = amount;
       const room = state.weightRoom(symbol);
-      const spend = amount < room ? amount : room;
-      if (spend >= BigInt(state.hello.fees.min_notional_quote_units) && spend <= state.cash) {
+      if (spend > room) spend = room;
+      if (spend > state.cash) spend = state.cash;
+      if (spend >= BigInt(state.hello.fees.min_notional_quote_units)) {
         return [{ side: 'buy', symbol, notional_quote_units: spend, max_slippage_bps: MAX_SLIPPAGE_BPS }];
       }
       return [];
